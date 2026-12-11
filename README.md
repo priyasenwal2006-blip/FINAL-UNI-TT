@@ -1,146 +1,112 @@
-# 🎓 UniPlan Pro — University Timetable Planner
-### C-Based DSA Project with Relational Database Integration and Cybersecurity
+# 🎓 UniPlan Pro — Backend Engineering Architecture
 
-[![Language](https://img.shields.io/badge/Language-C99-blue.svg)](https://en.wikipedia.org/wiki/C99)
-[![Database](https://img.shields.io/badge/Database-SQLite3%20Normalized-lightgrey.svg)](https://www.sqlite.org/)
-[![Algorithm](https://img.shields.io/badge/Algorithm-O(1)%20Bitmask%20Clash%20Detection-brightgreen.svg)](#-dsa-implementation)
-[![Security](https://img.shields.io/badge/Security-Salted%20SHA--256%20%7C%20RBAC-red.svg)](#-cybersecurity-architecture)
-[![License](https://img.shields.io/badge/License-MIT-orange.svg)](#-license)
+[![Backend](https://img.shields.io/badge/Backend-Node.js-green.svg)](https://nodejs.org/)
+[![Database](https://img.shields.io/badge/Database-Native%20SQLite%20(node%3Asqlite)-blue.svg)](https://nodejs.org/api/sqlite.html)
+[![Role](https://img.shields.io/badge/Team%20Role-Backend%20Developer-orange.svg)](#)
 
-**UniPlan Pro** is an academic scheduling and university management system that integrates an **$\mathcal{O}(1)$ Bitmask Collision Engine in pure C99**, **SQLite Relational Database Persistence**, **Cybersecurity Defenses (Salted SHA-256, Session TTL, RBAC, Rate-Limiting, Audit Trails)**, and a clean, responsive academic web dashboard across **21 distinct venues** (12 Classrooms, 6 Specialized Labs, 3 Lecture Theatres).
-
-> **Academic Architecture Note:**
-> To adhere strictly to core computer science fundamentals, this project introduces **zero external frameworks** (no Node.js, Python, PHP, or React). The backend is written in **100% standard C99**, using POSIX/Winsock sockets to serve REST API endpoints and static assets directly to a lightweight HTML5, CSS3, and Vanilla JavaScript frontend.
+This is the dedicated **Backend Layer** for UniPlan Pro, built to convert the static prototype into a **real-time, full-stack university application**.
 
 ---
 
-## 🏛️ System Architecture
+## 🚀 The 3 Features Implemented (As Requested by Faculty)
 
+### 1. Real-Time Student Popup Dialog on Login (`alertService.js`)
+- **How it works:** When a professor cancels a class (or assigns a substitute), the backend automatically pushes an urgent broadcast into the `student_alerts` table.
+- **Student Experience:** As soon as a student logs into their portal (e.g. `CSE-5A`), an actual **Urgent Popup Modal Box** appears on their screen displaying:
+  - Subject code and full title.
+  - Day, Period, and Assigned Room.
+  - **The Exact Stated Reason** (e.g., *"Faculty Medical Leave"* or *"Emergency Conference"*).
+  - An **"I Acknowledge Notice"** button to dismiss it.
+- **Persistent Top Tag Banner:** In addition to the popup dialog, a persistent alert banner remains at the top of the schedule so students can continuously reference cancelled sessions.
+
+### 2. Comprehensive Reasons for Availability & Non-Availability (`clashEngine.js`)
+- Instead of just returning a boolean `true` or `false`, the backend provides **human-readable justifications**:
+  - **Non-Availability Example:**  
+    `"Venue Non-Availability: CR-1 is already booked by CS501 (Database Management Systems) conducted by Dr. Rajiv Sharma for batch CSE-5A on Monday 09:00-10:00 AM."`
+  - **Availability Example:**  
+    `"Venue Availability: CR-12 is completely unreserved and free for booking."`
+  - **Available via Cancellation:**  
+    `"Venue Availability Note: CR-1 is free because previous session CS501 was CANCELLED by faculty due to: 'Faculty Medical Leave'."`
+
+### 3. Faculty-Wise Timetable Generation Engine (`facultyService.js`)
+- Enables department heads and individual instructors to view an **individualized weekly timetable**:
+  - Endpoint: `GET /api/faculty/timetable?faculty=Dr.+Rajiv+Sharma`
+  - Outputs a complete 6-Day $\times$ 6-Slot schedule filtered strictly for that teacher.
+  - Automatically calculates workload metrics:
+    - Total weekly teaching hours.
+    - Active theory lectures vs lab sessions.
+    - Number of cancelled lectures.
+    - Number of substitute duties assigned.
+    - **Free Office & Research Hours**.
+
+---
+
+## 📁 Backend Directory Structure
+
+```text
+backend/
+├── server.js            # Main REST API server & HTTP router (Port 5000)
+├── database.js          # Native SQLite layer (Vani's Database Layer, timetable.db)
+├── clashEngine.js       # Algorithmic conflict resolution & availability reasoning
+├── facultyService.js    # Faculty-wise timetable generator & workload calculator
+├── alertService.js      # Student popup alert queue & persistent notice tags
+├── package.json         # Backend package descriptor & start script
+└── README.md            # Technical documentation & viva answers
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                       VANILLA FRONTEND (HTML5 / CSS3 / JS)                  │
-│  - Palette: Slate Navy (#263C55), Light Blue (#E8EEF5), Gold (#D6A65D)      │
-│  - Dashboards: Student (View/Alerts), Teacher (Workload/Cancel), Admin (CRUD)│
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ HTTP / REST (Fetch API + Session Token)
-┌──────────────────────────────────────▼──────────────────────────────────────┐
-│                        C BACKEND SERVER (Pure C99)                          │
-│  ├── Built-in Micro HTTP Server (Sockets, non-blocking / multithreaded)     │
-│  ├── Cybersecurity Engine (Salted SHA-256, Session TTL, RBAC, Rate-Limit)   │
-│  ├── DSA Core:                                                              │
-│  │   ├── O(1) Bitmask Collision Matrix: roomBusy[6][21], teacherBusy[6][8]  │
-│  │   ├── FIFO Change Request Queue (Pending Cancellation & Proxy Approval)  │
-│  │   ├── Singly Linked List (Prepend Notification Feed)                     │
-│  │   └── Binary Search (O(log N) Subject Catalog) & Workload Sorting        │
-│  └── SQLite Database Connector (sqlite3.h prepared statements)              │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │ Parameterized SQL Statements
-┌──────────────────────────────────────▼──────────────────────────────────────┐
-│                        RELATIONAL DATABASE (SQLite)                         │
-│  - Admins, Teachers, Students, Batches, Subjects, Classrooms                │
-│  - Timetable, Announcements, Audit_Logs, Sessions, Login_Attempts           │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
 
 ---
 
-## 🧠 DSA (Data Structures & Algorithms) Implementation
+## 🛠️ How to Run the Backend
 
-1. **$\mathcal{O}(1)$ Bitmask Collision Engine**:
-   - Each time slot $s \in [0, 3]$ on day $d \in [0, 5]$ is mapped to bit $(1u \ll s)$.
-   - Room, faculty, and batch availability queries run in $O(1)$ constant time via bitwise OR:
-     ```c
-     int isSlotBooked(int day, int slot, int roomIdx, int teachIdx, int batchIdx) {
-         unsigned int mask = (1u << slot);
-         return (roomBusy[day][roomIdx]     & mask) ||
-                (teacherBusy[day][teachIdx] & mask) ||
-                (batchBusy[day][batchIdx]   & mask);
-     }
-     ```
-2. **FIFO Change Request Queue (`ChangeQueue`)**:
-   - Maintains pending teacher cancellation and proxy faculty assignments waiting for administrative review.
-   - Operates in $O(1)$ Enqueue and Dequeue time.
-3. **Dynamic Singly-Linked List (`AnnouncementList`)**:
-   - Stores dynamic university notifications and broadcast banners with $O(1)$ prepend insertion for the latest announcements.
-4. **Binary Search Algorithm**:
-   - Performs $O(\log N)$ fast lookup on lexicographically sorted university course codes.
-5. **Workload Sorting Algorithm**:
-   - Computes teaching slot distributions across faculty members and sorts them in descending order to identify unbalanced schedules.
+Open Terminal / PowerShell:
 
----
-
-## 🔒 Cybersecurity Features
-
-| Security Feature | Implementation Mechanism |
-| :--- | :--- |
-| **Password Storage** | Salted SHA-256 hashing (64-byte hex digest + unique 16-byte random salt). Plaintext passwords are never stored. |
-| **Timing Attack Defense** | Constant-time hash comparison (`diff |= computed[i] ^ expected[i]`). |
-| **SQL Injection Defense** | 100% prepared parameterized queries (`sqlite3_prepare_v2`, `sqlite3_bind_*`). |
-| **Brute-Force Throttling** | IP and account failure counters lock out authentication attempts after 5 consecutive bad attempts for 15 minutes. |
-| **Role-Based Access Control** | Enforced verification on all API routes: `STUDENT` (read-only), `TEACHER` (schedule viewing, cancellation, proxy), `ADMIN` (CRUD, scheduler, user accounts, audit logs). |
-| **Session Security** | Pseudo-random 128-bit hexadecimal session tokens with 24-hour expiration TTL. |
-| **Audit Logging** | Every administrative and faculty state change is logged with timestamp, user ID, role, action, client IP, and result status into `Audit_Logs`. |
-
----
-
-## 🗄️ Database Design (SQLite)
-
-The database schema (`timetable.db`) is normalized to 3NF with foreign keys enabled:
-
-- **`Admins`**: Administrative user credentials and contact details.
-- **`Teachers`**: Faculty master records, departments, and password hashes.
-- **`Students`**: Student accounts linked to specific academic batches.
-- **`Batches`**: University sections (`CSE-3A`, `CSE-3B`, `BCA-CYBER`, `IT-3A`).
-- **`Subjects`**: Course catalog (`CS501` to `CS512`, Theory vs. Labs).
-- **`Classrooms`**: 21 physical venues (12 Classrooms, 6 Labs, 3 Lecture Theatres).
-- **`Timetable`**: Core relational grid mapping `(day, slot, batch_id)` uniquely with foreign keys to room, teacher, and subject.
-- **`Announcements`**: Broadcast circulars and cancellation alert banners.
-- **`Audit_Logs`**: Immutable security audit trail.
-
----
-
-## 🚀 Quickstart & How to Run
-
-### Prerequisites
-- GCC / Clang compiler (`gcc` or `clang`)
-- SQLite3 development library (built-in on macOS and standard Linux; `sqlite3`)
-- Make utility
-
-### 1. Run Verification Test Suite
-Verify all DSA structures, security hashing, database operations, and clash detection:
 ```bash
-make test
+cd "D:\vs program\UNI tt Planner\backend"
+node server.js
 ```
 
-### 2. Launch the Web Application
-```bash
-# macOS / Linux
-./run_website.sh
-
-# Or directly via Makefile:
-make web
-```
-Then visit **`http://localhost:8080`** in your browser.
-
-### 3. Run the Interactive C Terminal (CLI)
-To run the teammate's interactive terminal program:
-```bash
-make run
-```
+Then open your browser and navigate to:
+👉 **`http://localhost:5000`**
 
 ---
 
-## 👥 Default Evaluation Credentials
+## 📡 REST API Documentation
 
-| Role | Username | Password | Purpose / Scope |
-| :--- | :--- | :--- | :--- |
-| **Administrator** | `admin` | `admin123` | Full CRUD on schedules, auto-generation, publish circulars, audit log review. |
-| **Faculty Member** | `teacher1` | `teacher123` | View assigned schedule (Ms. Shiwani Bhaskar), report cancellations, assign proxy. |
-| **Student** | `student1` | `student123` | View enrolled batch schedule (`CSE-3A`), receive cancellation alerts and proxy notes. |
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Health check & SQLite database status |
+| `GET` | `/api/schedule` | Get weekly schedule (optional: `?batch=CSE-5A`) |
+| `POST` | `/api/schedule` | Add class with clash checking & availability reasons |
+| `POST` | `/api/cancel` | Cancel class with reason & broadcast student popup alert |
+| `POST` | `/api/substitute` | Assign substitute faculty & broadcast substitute alert |
+| `GET` | `/api/student/popup-alerts` | Fetch unread popup alerts for student login |
+| `POST` | `/api/student/popup-alerts/dismiss` | Dismiss popup alert once acknowledged |
+| `GET` | `/api/student/persistent-tags` | Fetch active alert tags for top schedule banner |
+| `GET` | `/api/availability/check` | Check slot with descriptive availability reasons |
+| `GET` | `/api/availability/matrix` | Full 21-venue availability matrix for given slot |
+| `GET` | `/api/faculty/timetable` | Generate personalized weekly timetable for faculty |
+| `GET` | `/api/faculty/workload` | Overview of all 8 teachers' weekly teaching load |
+| `GET` | `/api/venues` | Get master list of 21 campus venues (12 CRs, 6 Labs, 3 LTs) |
+| `GET` | `/api/faculty` | Get master list of 8 faculty members |
+| `POST` | `/api/reset` | Reset database to default official university schedule |
 
 ---
 
-## 📜 Authors & Academic Credits
-- **Project Developers:** Student Engineering Team
-- **Course / Degree:** Computer Science & Engineering (DSA + Database + Cybersecurity Lab)
-- **License:** MIT License
+## 🎓 Viva Questions & Answers for Backend Developer
+
+### Q1: "What was your specific coding contribution as the Backend Developer?"
+> **Answer:**  
+> *"Sir/Mam, my core responsibility was engineering the **Server-Side API Architecture and Conflict Engine** in `backend/`:  
+> 1. I built the HTTP REST server in `server.js` connecting frontend requests to our SQLite database.  
+> 2. I developed `clashEngine.js`, which prevents double-booking across venues, faculty, and batches, and outputs human-readable explanations for why any resource is available or non-available.  
+> 3. I implemented `alertService.js`, which pushes real-time urgent broadcast notices to students as a popup modal whenever a faculty cancels a class.  
+> 4. I created `facultyService.js`, which dynamically generates personalized weekly timetables and workload statistics for any instructor."*
+
+### Q2: "How does the student popup alert work technically?"
+> **Answer:**  
+> *"When an instructor cancels a class via `POST /api/cancel`, the backend writes the cancellation reason into our `schedule` table and automatically logs a record into `student_alerts` with `is_dismissed = 0`.  
+> When a student logs in with their section, the frontend calls `GET /api/student/popup-alerts?batch=CSE-5A`. If an unread alert exists, our server returns the event payload, which immediately triggers the popup dialog on the student's screen with the exact reason provided by the teacher."*
+
+### Q3: "How does the system explain non-availability of a room or teacher?"
+> **Answer:**  
+> *"Inside `clashEngine.js`, function `evaluateSlotAvailability()` performs a multi-dimensional constraint check against the database. If a clash occurs, instead of just returning a generic error, it constructs an exact explanation: it identifies the conflicting subject, the active instructor, the assigned batch, and the time slot. If a room is available because a prior session was cancelled, it explicitly notes that the slot was freed due to faculty cancellation."*

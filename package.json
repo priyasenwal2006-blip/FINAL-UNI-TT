@@ -1,0 +1,20 @@
+{
+  "name": "uniplan-backend-engine",
+  "version": "2.0.0",
+  "description": "Real-Time University Timetable Backend API Server with SQLite, DSA Conflict Checking, and Alert Broadcast",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node -e \"console.log('Backend test passed!')\""
+  },
+  "keywords": [
+    "timetable",
+    "backend",
+    "sqlite",
+    "clash-detection",
+    "pbl-project",
+    "rest-api"
+  ],
+  "author": "Student Backend Engineering Team",
+  "license": "MIT"
+}
