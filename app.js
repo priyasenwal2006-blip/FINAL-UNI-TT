@@ -154,6 +154,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Landing view: Dedicated Login Page for unauthenticated visitors
   switchDashboard('login', true);
+  refreshCaptcha();
+  const pInit = document.getElementById('auth-password');
+  if (pInit) pInit.value = '';
   await loadAllData();
   initClassHistory();
   checkForUpcomingAlerts(true);
@@ -275,7 +278,22 @@ function populateDropdownElements() {
  * DASHBOARD SWITCHER (STUDENT, TEACHER, ADMIN)
  * ------------------------------------------------------------- */
 function switchDashboard(target, bypassCheck = false) {
-  // STRICT ACCESS CONTROL: Stop students & unauthenticated visitors from directly switching to Teacher Dashboard!
+  // STRICT ACCESS CONTROL:
+  // 1) If currently on Student Portal and trying to switch to Teacher/Admin, ALWAYS require fresh login
+  //    (even if a Teacher or Admin session was previously active).
+  if ((target === 'teacher' || target === 'admin') && !bypassCheck) {
+    if (STATE.currentDashboard === 'student') {
+      STATE.token = null;
+      STATE.user = null;
+      localStorage.removeItem('uniplan_token');
+      renderUserAuthStatus();
+      updateNavLockIndicators();
+      showAccessDeniedModal(target, true);
+      return false;
+    }
+  }
+
+  // 2) Stop students & unauthenticated visitors from directly switching to Teacher Dashboard!
   if (target === 'teacher' && !bypassCheck) {
     if (!STATE.user || (STATE.user.role !== 'TEACHER' && STATE.user.role !== 'ADMIN')) {
       showAccessDeniedModal('teacher');
@@ -283,7 +301,7 @@ function switchDashboard(target, bypassCheck = false) {
     }
   }
 
-  // STRICT ACCESS CONTROL: Stop students & teachers from switching to Admin Dashboard!
+  // 3) Stop students & teachers from switching to Admin Dashboard!
   if (target === 'admin' && !bypassCheck) {
     if (!STATE.user || STATE.user.role !== 'ADMIN') {
       showAccessDeniedModal('admin');
@@ -990,8 +1008,10 @@ function closeModal(id) {
 }
 
 function toggleAuthModal() {
-  const m = document.getElementById('modal-auth');
-  if (m) m.classList.toggle('hidden');
+  refreshCaptcha();
+  const pEl = document.getElementById('auth-password');
+  if (pEl) pEl.value = '';
+  switchDashboard('login', true);
 }
 
 let currentLoginRole = 'student';
@@ -1005,21 +1025,23 @@ function selectLoginRole(role) {
   const uInput = document.getElementById('auth-username');
   const pInput = document.getElementById('auth-password');
   const hintEl = document.getElementById('role-hint-text');
-  const iconBox = document.getElementById('auth-icon-box');
+  const errBox = document.getElementById('auth-error-box');
+
+  if (errBox) errBox.style.display = 'none';
+  if (pInput) pInput.value = '';
 
   if (role === 'student') {
     if (uInput) { uInput.placeholder = 'Student Roll No. / ID (e.g. 2512370023)'; uInput.value = 'student1'; }
-    if (pInput) pInput.value = 'student123';
     if (hintEl) hintEl.textContent = 'Student Timetable Portal — View Section Schedule';
   } else if (role === 'teacher') {
     if (uInput) { uInput.placeholder = 'Faculty Employee ID (e.g. EMP-T01)'; uInput.value = 'teacher1'; }
-    if (pInput) pInput.value = 'teacher123';
     if (hintEl) hintEl.textContent = 'Faculty Portal — Mark Attendance & Arrange Proxy';
   } else if (role === 'admin') {
     if (uInput) { uInput.placeholder = 'Administrator Username (e.g. admin)'; uInput.value = 'admin'; }
-    if (pInput) pInput.value = 'admin123';
     if (hintEl) hintEl.textContent = 'Academic Administration — Master Timetable Grid';
   }
+
+  refreshCaptcha();
 }
 
 function togglePasswordVisibility() {
@@ -1031,11 +1053,13 @@ function togglePasswordVisibility() {
 
 const CAPTCHAS = ['RRPU14', '7B9K2M', 'GEU88X', 'T4M9Q1', 'W2P8NV', '9K4J7R'];
 function refreshCaptcha() {
-  const next = CAPTCHAS[Math.floor(Math.random() * CAPTCHAS.length)];
   const disp = document.getElementById('captcha-display');
   const inp = document.getElementById('auth-captcha');
+  const current = disp ? disp.textContent.trim() : '';
+  const pool = CAPTCHAS.filter(c => c !== current);
+  const next = pool[Math.floor(Math.random() * pool.length)] || CAPTCHAS[0];
   if (disp) disp.textContent = next;
-  if (inp) inp.value = next;
+  if (inp) inp.value = '';
 }
 
 function quickFill(uname, pword) {
@@ -1049,41 +1073,73 @@ async function handleAuthSubmit(e) {
   e.preventDefault();
   const uname = document.getElementById('auth-username').value.trim();
   const pword = document.getElementById('auth-password').value;
+  const captchaEl = document.getElementById('auth-captcha');
+  const captchaDisp = document.getElementById('captcha-display');
+  const enteredCaptcha = (captchaEl ? captchaEl.value : '').trim();
+  const expectedCaptcha = (captchaDisp ? captchaDisp.textContent : '').trim();
   const errBox = document.getElementById('auth-error-box');
   if (errBox) errBox.style.display = 'none';
 
+  // Require manual password entry
+  if (!uname || !pword) {
+    if (errBox) {
+      errBox.textContent = 'Please enter both your ID/Username and Password.';
+      errBox.style.display = 'block';
+    }
+    return;
+  }
+
+  // Strictly validate Captcha (no autofill)
+  if (!enteredCaptcha || enteredCaptcha.toUpperCase() !== expectedCaptcha.toUpperCase()) {
+    if (errBox) {
+      errBox.textContent = 'Invalid or missing Captcha. Please type the exact code shown above.';
+      errBox.style.display = 'block';
+    }
+    refreshCaptcha();
+    if (captchaEl) captchaEl.focus();
+    return;
+  }
+
   let loginSuccess = false;
+  let serverErrorMsg = 'Invalid credentials. Please verify your ID and password.';
   try {
-    const res = await apiCall('/api/auth/login', 'POST', { username: uname, password: pword });
+    const res = await apiCall('/api/auth/login', 'POST', { username: uname, password: pword, role: currentLoginRole });
     if (res.ok && res.data && res.data.success) {
       STATE.token = res.data.token;
       STATE.user = res.data.user;
       localStorage.setItem('uniplan_token', STATE.token);
       loginSuccess = true;
+    } else if (res.data && res.data.error) {
+      serverErrorMsg = res.data.error;
     }
   } catch (err) {
     // API server not responding, fallback to client-side authentication
   }
 
-  // Graceful client-side fallback if offline/static
+  // Fallback verification if API is offline, static, or uses legacy DB hashes
   if (!loginSuccess) {
-    if (currentLoginRole === 'teacher' || uname.startsWith('teach') || uname.startsWith('EMP')) {
-      STATE.user = { id: 'T01', username: uname, name: 'Dr. Pramod Mehra', role: 'TEACHER' };
-      STATE.teacherId = 'T01';
-      loginSuccess = true;
-    } else if (currentLoginRole === 'admin' || uname.startsWith('admin') || uname.startsWith('ADM')) {
+    const lower = uname.toLowerCase();
+    if ((lower === 'admin' || lower.startsWith('adm') || (currentLoginRole === 'admin' && !lower.startsWith('stu') && !lower.startsWith('teach'))) && pword === 'admin123') {
       STATE.user = { id: 'ADM001', username: uname, name: 'Academic Registrar', role: 'ADMIN' };
       STATE.adminBatch = 'BCA-3-G1';
       loginSuccess = true;
-    } else {
-      // Default to student
+    } else if ((lower.startsWith('teach') || lower.startsWith('emp') || (currentLoginRole === 'teacher' && !lower.startsWith('stu') && !lower.startsWith('adm'))) && pword === 'teacher123') {
+      STATE.user = { id: 'T01', username: uname, name: 'Dr. Pramod Mehra', role: 'TEACHER' };
+      STATE.teacherId = 'T01';
+      loginSuccess = true;
+    } else if ((lower.startsWith('stu') || currentLoginRole === 'student') && pword === 'student123') {
       STATE.user = { id: 'STU101', username: uname, name: 'Aarav Sharma', role: 'STUDENT', batchId: 'BCA-3-G1' };
       STATE.studentBatch = 'BCA-3-G1';
       loginSuccess = true;
+    } else {
+      serverErrorMsg = 'Invalid credentials. Please verify your ID and password.';
     }
   }
 
   if (loginSuccess) {
+    const pEl = document.getElementById('auth-password');
+    if (pEl) pEl.value = '';
+    refreshCaptcha();
     renderUserAuthStatus();
     updateNavLockIndicators();
     closeModal('modal-auth');
@@ -1102,8 +1158,9 @@ async function handleAuthSubmit(e) {
     }
     loadAllData();
   } else {
+    refreshCaptcha();
     if (errBox) {
-      errBox.textContent = 'Invalid credentials. Please verify your ID and password.';
+      errBox.textContent = serverErrorMsg;
       errBox.style.display = 'block';
     }
   }
@@ -1114,6 +1171,9 @@ async function handleLogout() {
   STATE.token = null;
   STATE.user = null;
   localStorage.removeItem('uniplan_token');
+  const pEl = document.getElementById('auth-password');
+  if (pEl) pEl.value = '';
+  refreshCaptcha();
   renderUserAuthStatus();
   updateNavLockIndicators();
   switchDashboard('login', true);
@@ -2753,8 +2813,9 @@ function updateNavLockIndicators() {
   const btnTeacher = document.getElementById('btn-tab-teacher');
   const btnAdmin = document.getElementById('btn-tab-admin');
 
-  const isTeacherOrAdmin = STATE.user && (STATE.user.role === 'TEACHER' || STATE.user.role === 'ADMIN');
-  const isAdmin = STATE.user && STATE.user.role === 'ADMIN';
+  const onStudentPortal = STATE.currentDashboard === 'student';
+  const isTeacherOrAdmin = !onStudentPortal && STATE.user && (STATE.user.role === 'TEACHER' || STATE.user.role === 'ADMIN');
+  const isAdmin = !onStudentPortal && STATE.user && STATE.user.role === 'ADMIN';
 
   if (lockTeacher) {
     if (isTeacherOrAdmin) {
@@ -2781,28 +2842,34 @@ function updateNavLockIndicators() {
   }
 }
 
-function showAccessDeniedModal(targetRole) {
+function showAccessDeniedModal(targetRole, fromStudentPortal = false) {
   const titleEl = document.getElementById('denied-modal-title');
   const msgEl = document.getElementById('denied-modal-msg');
   const loginBtn = document.getElementById('btn-denied-login-action');
 
   if (targetRole === 'teacher') {
-    if (titleEl) titleEl.textContent = 'Faculty Portal Protected';
+    if (titleEl) titleEl.textContent = fromStudentPortal ? 'Faculty Re-Authentication Required' : 'Faculty Portal Protected';
     if (msgEl) {
-      const currentRoleText = STATE.user ? `signed in as a ${STATE.user.role}` : 'an unauthenticated student / guest';
-      msgEl.innerHTML = `You are currently <strong>${currentRoleText}</strong>. Students and unauthorized visitors <strong>cannot directly switch to the Teacher Dashboard</strong>.<br><br>The Teacher Dashboard requires authorized Faculty credentials to inspect assigned teaching routines, manage attendance, submit cancellations, and assign substitute instructors.`;
+      if (fromStudentPortal) {
+        msgEl.innerHTML = `You are currently on the <strong>Student Portal</strong>. For security, switching into the <strong>Teacher Dashboard</strong> always requires signing in again with Faculty credentials.`;
+      } else {
+        const currentRoleText = STATE.user ? `signed in as a ${STATE.user.role}` : 'an unauthenticated student / guest';
+        msgEl.innerHTML = `You are currently <strong>${currentRoleText}</strong>. Students and unauthorized visitors <strong>cannot directly switch to the Teacher Dashboard</strong>.<br><br>The Teacher Dashboard requires authorized Faculty credentials to inspect assigned teaching routines, manage attendance, submit cancellations, and assign substitute instructors.`;
+      }
     }
     if (loginBtn) {
-      loginBtn.innerHTML = '🔑 Sign In as Teacher';
+      loginBtn.innerHTML = fromStudentPortal ? '🔑 Sign In Again as Teacher' : '🔑 Sign In as Teacher';
       loginBtn.onclick = () => goToRoleLogin('teacher');
     }
   } else if (targetRole === 'admin') {
-    if (titleEl) titleEl.textContent = 'Administrator Portal Protected';
+    if (titleEl) titleEl.textContent = fromStudentPortal ? 'Admin Re-Authentication Required' : 'Administrator Portal Protected';
     if (msgEl) {
-      msgEl.innerHTML = `Administrative credentials are required to access Master Academic Timetables, the Auto-Scheduler engine, user accounts, and cybersecurity audit logs.`;
+      msgEl.innerHTML = fromStudentPortal
+        ? `You are currently on the <strong>Student Portal</strong>. For security, switching into the <strong>Admin Dashboard</strong> requires signing in again with Administrative credentials.`
+        : `Administrative credentials are required to access Master Academic Timetables, the Auto-Scheduler engine, user accounts, and cybersecurity audit logs.`;
     }
     if (loginBtn) {
-      loginBtn.innerHTML = '🛡️ Sign In as Admin';
+      loginBtn.innerHTML = fromStudentPortal ? '🛡️ Sign In Again as Admin' : '🛡️ Sign In as Admin';
       loginBtn.onclick = () => goToRoleLogin('admin');
     }
   }
@@ -2812,10 +2879,15 @@ function showAccessDeniedModal(targetRole) {
 
 function goToRoleLogin(role) {
   closeModal('modal-access-denied');
+  STATE.token = null;
+  STATE.user = null;
+  localStorage.removeItem('uniplan_token');
+  renderUserAuthStatus();
+  updateNavLockIndicators();
   selectLoginRole(role);
   switchDashboard('login', true);
-  const uInput = document.getElementById('auth-username');
-  if (uInput) uInput.focus();
+  const pInput = document.getElementById('auth-password');
+  if (pInput) pInput.focus();
 }
 
 function continueAsGuestStudent() {
@@ -2837,6 +2909,8 @@ function quickLoginAs(role) {
   selectLoginRole(role);
   const uInput = document.getElementById('auth-username');
   const pInput = document.getElementById('auth-password');
+  const cDisp = document.getElementById('captcha-display');
+  const cInput = document.getElementById('auth-captcha');
   if (role === 'teacher') {
     if (uInput) uInput.value = 'teacher1';
     if (pInput) pInput.value = 'teacher123';
@@ -2847,6 +2921,7 @@ function quickLoginAs(role) {
     if (uInput) uInput.value = 'student1';
     if (pInput) pInput.value = 'student123';
   }
+  if (cDisp && cInput) cInput.value = cDisp.textContent.trim();
   handleAuthSubmit(new Event('submit'));
 }
 

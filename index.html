@@ -140,7 +140,7 @@
               <!-- Password Field -->
               <div class="geu-input-group">
                 <div class="input-icon-box">🔑</div>
-                <input type="password" id="auth-password" value="student123" placeholder="Password" required autocomplete="current-password">
+                <input type="password" id="auth-password" value="" placeholder="Enter Password" required autocomplete="new-password">
                 <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">👁️</button>
               </div>
 
@@ -148,7 +148,7 @@
               <div class="geu-captcha-row">
                 <button type="button" class="geu-captcha-refresh" onclick="refreshCaptcha()" title="Refresh Captcha">🔄</button>
                 <div class="geu-captcha-display" id="captcha-display">RRPU14</div>
-                <input type="text" id="auth-captcha" value="RRPU14" placeholder="Enter Captcha text" style="padding-left: 12px; height: 38px;" required>
+                <input type="text" id="auth-captcha" value="" placeholder="Type Captcha text" autocomplete="off" style="padding-left: 12px; height: 38px;" required>
               </div>
 
               <div id="auth-error-box" style="display: none; color: var(--danger-red); background-color: var(--danger-soft); border: 1px solid #FECDD3; padding: 8px 12px; border-radius: 4px; font-size: 11.5px; margin-bottom: 10px;"></div>
@@ -657,7 +657,7 @@
         <!-- Password Field with Lock Icon & Toggle -->
         <div class="geu-input-group">
           <div class="input-icon-box">🔑</div>
-          <input type="password" id="auth-password" value="student123" placeholder="Password" required autocomplete="current-password">
+          <input type="password" id="modal-auth-password" value="" placeholder="Enter Password" required autocomplete="new-password">
           <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">👁️</button>
         </div>
 
@@ -667,7 +667,7 @@
           <div class="geu-captcha-display" id="captcha-display">RRPU14</div>
         </div>
         <div class="geu-input-group" style="margin-bottom: 8px;">
-          <input type="text" id="auth-captcha" value="RRPU14" placeholder="Enter Captcha text" style="padding-left: 12px;" required>
+          <input type="text" id="modal-auth-captcha" value="" placeholder="Type Captcha text" autocomplete="off" style="padding-left: 12px;" required>
         </div>
 
         <div id="auth-error-box" style="display: none; color: var(--danger-red); background-color: var(--danger-soft); border: 1px solid #FECDD3; padding: 8px 12px; border-radius: 4px; font-size: 11.5px; margin-bottom: 10px;"></div>
