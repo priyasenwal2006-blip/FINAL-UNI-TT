@@ -1,0 +1,1177 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniPlan Pro — University Timetable Management System</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- =============================================================
+       1. TOP UNIVERSITY NAVIGATION BAR
+       ============================================================= -->
+  <header class="uni-topbar">
+    <div class="brand-section">
+      <div class="uni-crest" style="background:#800000; color:#FFF; border-color:#D6A65D; font-weight:800; font-size:16px;">GEU</div>
+      <div class="brand-title">
+        <h1>Graphic Era Deemed to be University</h1>
+        <p>Department of Computer Applications • Academic Timetable Portal</p>
+      </div>
+    </div>
+
+    <!-- Central Three Dashboards Switcher -->
+        <!-- Central Dashboards Switcher with Role Protections -->
+    <nav class="dashboard-switcher-nav" aria-label="Role Dashboards">
+      <button class="dash-nav-btn active" id="btn-tab-login" onclick="switchDashboard('login')">
+        🔐 Login Page
+      </button>
+      <button class="dash-nav-btn" id="btn-tab-student" onclick="switchDashboard('student')">
+        🎓 Student Dashboard
+      </button>
+      <button class="dash-nav-btn" id="btn-tab-teacher" onclick="switchDashboard('teacher')" title="Faculty Login Required">
+        👨‍🏫 Teacher Dashboard <span class="lock-indicator" id="lock-teacher">🔒</span>
+      </button>
+      <button class="dash-nav-btn" id="btn-tab-admin" onclick="switchDashboard('admin')" title="Administrator Login Required">
+        🛡️ Admin Dashboard <span class="lock-indicator" id="lock-admin">🔒</span>
+      </button>
+    </nav>
+
+    <!-- User Authentication Status & Quick Action Buttons -->
+    <div class="auth-status-bar" style="display: flex; align-items: center; gap: 8px;">
+      <button class="dash-quick-nav-btn" onclick="openClassHistoryModal()" title="View Complete University Class History">
+        📜 Class History
+      </button>
+      <button class="dash-quick-nav-btn" onclick="openClassroomAvailabilityModal()" title="Check Real-Time Classroom Availability">
+        🏫 Room Availability
+      </button>
+      <button class="notif-bell-btn" id="btn-topbar-notif" onclick="openNotificationsCenter()" title="Notifications & Pop-up Alerts">
+        🔔 <span class="notif-badge-pill" id="notif-badge-pill">3</span>
+      </button>
+      <div class="user-pill" id="user-pill-container" style="display: none;">
+        <span class="role-tag" id="user-role-tag">ROLE</span>
+        <span id="user-display-name" style="font-weight: 600; color: #FFFFFF;">User</span>
+      </div>
+      <button class="btn-header-auth" id="btn-auth-action" onclick="toggleAuthModal()">Sign In</button>
+    </div>
+  </header>
+
+  <!-- =============================================================
+       2. MAIN APP CONTAINER WITH SIDEBAR & VIEWPORT
+       ============================================================= -->
+  <div class="dashboard-wrapper">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-title" id="sidebar-role-title">Student Portal</div>
+      <ul class="sidebar-menu" id="sidebar-menu-list">
+        <!-- Dynamically populated based on active dashboard -->
+      </ul>
+
+      <div class="sidebar-footer" style="border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 11px; color: var(--text-muted);">
+        <div><strong>Graphic Era University</strong></div>
+        <div>Academic Session 2024–25</div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport containing the 3 Distinct Dashboards -->
+    <main class="main-viewport">
+
+      <!-- =========================================================
+           DASHBOARD 1: STUDENT DASHBOARD
+           ========================================================= -->
+            <!-- =========================================================
+           DASHBOARD 0: DEDICATED GRAPHIC ERA UNIVERSITY LOGIN PAGE
+           ========================================================= -->
+      <section id="dashboard-login" class="dashboard-panel active-panel">
+        <div class="login-page-view">
+          <div class="login-container-card">
+            
+            <!-- Graphic Era University Header -->
+            <div class="geu-logo-container">
+              <div class="geu-logo-left">
+                <div class="geu-crest-circle">GEU</div>
+                <div class="geu-text-wrap">
+                  <h2>Graphic Era</h2>
+                  <span class="deemed">deemed to be University</span>
+                  <span class="city">Dehradun</span>
+                </div>
+              </div>
+              <div class="geu-naac-badge">
+                NAAC<br>GRADE <strong>A+</strong><br>ACCREDITED
+              </div>
+            </div>
+
+            <div class="login-header-text">
+              <h3>Academic Timetable Management Portal</h3>
+              <p>Sign in to access your role-specific dashboard and schedules</p>
+            </div>
+
+            <!-- Role Selector Tabs -->
+            <div class="role-tabs-wrap">
+              <button type="button" class="role-tab-btn active" id="btn-role-student" onclick="selectLoginRole('student')">
+                <span class="role-icon">🎓</span>
+                <span>Student</span>
+              </button>
+              <button type="button" class="role-tab-btn" id="btn-role-teacher" onclick="selectLoginRole('teacher')">
+                <span class="role-icon">👨‍🏫</span>
+                <span>Teacher</span>
+              </button>
+              <button type="button" class="role-tab-btn" id="btn-role-admin" onclick="selectLoginRole('admin')">
+                <span class="role-icon">🛡️</span>
+                <span>Admin</span>
+              </button>
+            </div>
+
+            <div class="role-context-badge" id="role-hint-text">
+              🎓 Student Timetable Portal — View Section Schedule & Live Notifications
+            </div>
+
+            <form id="page-login-form" onsubmit="handleAuthSubmit(event)">
+              <!-- Username / ID Field -->
+              <div class="geu-input-group">
+                <div class="input-icon-box" id="auth-icon-box">🎓</div>
+                <input type="text" id="auth-username" value="student1" placeholder="Student Roll No. / ID (e.g. 2512370023)" required autofocus autocomplete="username">
+              </div>
+
+              <!-- Password Field -->
+              <div class="geu-input-group">
+                <div class="input-icon-box">🔑</div>
+                <input type="password" id="auth-password" value="student123" placeholder="Password" required autocomplete="current-password">
+                <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">👁️</button>
+              </div>
+
+              <!-- Captcha Row -->
+              <div class="geu-captcha-row">
+                <button type="button" class="geu-captcha-refresh" onclick="refreshCaptcha()" title="Refresh Captcha">🔄</button>
+                <div class="geu-captcha-display" id="captcha-display">RRPU14</div>
+                <input type="text" id="auth-captcha" value="RRPU14" placeholder="Enter Captcha text" style="padding-left: 12px; height: 38px;" required>
+              </div>
+
+              <div id="auth-error-box" style="display: none; color: var(--danger-red); background-color: var(--danger-soft); border: 1px solid #FECDD3; padding: 8px 12px; border-radius: 4px; font-size: 11.5px; margin-bottom: 10px;"></div>
+
+              <button type="submit" class="btn-geu-login">
+                LOGIN TO ACADEMIC PORTAL
+              </button>
+            </form>
+
+            <!-- Quick 1-Click Evaluation Credentials -->
+            <div class="quick-eval-card">
+              <div class="quick-eval-title">⚡ Quick 1-Click Evaluation Logins:</div>
+              <div class="quick-eval-btns">
+                <button type="button" class="badge-eval" onclick="quickLoginAs('student')">
+                  <span>🎓 <strong>Student:</strong> student1</span>
+                  <span style="color:var(--text-muted); font-size:11px;">Password: student123 →</span>
+                </button>
+                <button type="button" class="badge-eval" onclick="quickLoginAs('teacher')">
+                  <span>👨‍🏫 <strong>Teacher:</strong> teacher1</span>
+                  <span style="color:var(--text-muted); font-size:11px;">Password: teacher123 →</span>
+                </button>
+                <button type="button" class="badge-eval" onclick="quickLoginAs('admin')">
+                  <span>🛡️ <strong>Admin:</strong> admin</span>
+                  <span style="color:var(--text-muted); font-size:11px;">Password: admin123 →</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Guest Access Link -->
+            <div class="guest-access-strip">
+              <button type="button" class="btn-guest-link" onclick="continueAsGuestStudent()">
+                Browse Student Timetable as Guest Student →
+              </button>
+            </div>
+
+            <div class="geu-auth-footer">
+              Graphic Era Deemed to be University • Academic Management System
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           DASHBOARD 1: STUDENT DASHBOARD
+           ========================================================= -->
+      <section id="dashboard-student" class="dashboard-panel">
+        
+        <div class="dashboard-banner-title">
+          <div>
+            <h2>🎓 Student Academic Timetable Dashboard</h2>
+            <p>Access your personal weekly class schedule, faculty allocations, and real-time cancellation alerts.</p>
+          </div>
+          <div class="panel-controls-bar">
+            <label for="student-batch-select" style="font-size: 12px; font-weight: 600;">Select Batch / Section:</label>
+            <select id="student-batch-select" class="form-select" onchange="onStudentBatchChange()">
+              <optgroup label="💻 BCA - Semester III & Cyber / BSc">
+                <option value="BCA-3-G1" selected>BCA-3-G1 — BCA III Sec G1 (CR1)</option>
+                <option value="BCA-3-G2">BCA-3-G2 — BCA III Sec G2 (CR4)</option>
+                <option value="BCA-3-G3">BCA-3-G3 — BCA III Sec G3 (CR5)</option>
+                <option value="BCA-3-G4">BCA-3-G4 — BCA III Sec G4 (CR1)</option>
+                <option value="BCA-3-A1">BCA-3-A1 — BCA III AI/DS Sec A1 (CR1)</option>
+                <option value="BCA-3-A2">BCA-3-A2 — BCA III AI/DS Sec A2</option>
+                <option value="BCA-3-A3">BCA-3-A3 — BCA III AI/DS Sec A3 (CR4)</option>
+                <option value="BCA-3-A4">BCA-3-A4 — BCA III AI/DS Sec A4 (CR8)</option>
+                <option value="BCA-3-A5">BCA-3-A5 — BCA III AI/DS Sec A5 (CR4)</option>
+                <option value="BCA-3-A6">BCA-3-A6 — BCA III AI/DS Sec A6</option>
+                <option value="BCA-3-CYBER">BCA-3-CYBER — BCA III Cyber Security</option>
+                <option value="BSCIT-3">BSCIT-3 — B.Sc. IT III</option>
+                <option value="BSCCS-3">BSCCS-3 — B.Sc. CS III</option>
+              </optgroup>
+              <optgroup label="💻 BCA - Semester I & BSc">
+                <option value="BCA-1-G1">BCA-1-G1 — BCA I Sec G1 (NCR1)</option>
+                <option value="BCA-1-G2">BCA-1-G2 — BCA I Sec G2 (NCR6)</option>
+                <option value="BCA-1-G3">BCA-1-G3 — BCA I Sec G3 (NCR1)</option>
+                <option value="BCA-1-G4">BCA-1-G4 — BCA I Sec G4 (NCR1)</option>
+                <option value="BCA-1-A1">BCA-1-A1 — BCA I AI/DS Sec A1</option>
+                <option value="BCA-1-A2">BCA-1-A2 — BCA I AI/DS Sec A2</option>
+                <option value="BCA-1-A3">BCA-1-A3 — BCA I AI/DS Sec A3</option>
+                <option value="BCA-1-A4">BCA-1-A4 — BCA I AI/DS Sec A4</option>
+                <option value="BCA-1-A5">BCA-1-A5 — BCA I AI/DS Sec A5 (NCR1)</option>
+                <option value="BCA-1-A6">BCA-1-A6 — BCA I AI/DS Sec A6</option>
+                <option value="BCA-1-A7">BCA-1-A7 — BCA I AI/DS Sec A7</option>
+                <option value="BCA-1-A8">BCA-1-A8 — BCA I AI/DS Sec A8</option>
+                <option value="BCA-1-A9">BCA-1-A9 — BCA I AI/DS Sec A9</option>
+                <option value="BCA-1-C1">BCA-1-C1 — BCA I Cyber Security Sec C1 (NCR2)</option>
+                <option value="BCA-1-C2">BCA-1-C2 — BCA I Cyber Security Sec C2 (NCR2)</option>
+                <option value="BSCIT-1">BSCIT-1 — B.Sc. IT I (NCR3)</option>
+                <option value="BSCCS-1">BSCCS-1 — B.Sc. CS I (NCR3)</option>
+              </optgroup>
+              <optgroup label="🎓 MCA - Semester I">
+                <option value="MCA-1-G1">MCA-1-G1 — MCA I Sec G1 (LT3)</option>
+                <option value="MCA-1-G2">MCA-1-G2 — MCA I Sec G2 (LT3)</option>
+                <option value="MCA-1-G3">MCA-1-G3 — MCA I Sec G3 (LT3)</option>
+                <option value="MCA-1-G4">MCA-1-G4 — MCA I Sec G4 & GEHU D2 (LT3)</option>
+                <option value="MCA-1-A1">MCA-1-A1 — MCA I Sec A1 AI/DS (LT4)</option>
+                <option value="MCA-1-A2">MCA-1-A2 — MCA I Sec A2 AI/DS (LT4)</option>
+                <option value="MCA-1-A3">MCA-1-A3 — MCA I Sec A3 & GEHU D2 AI/DS (CR1)</option>
+                <option value="MSCIT-1">MSCIT-1 — M.Sc. IT I</option>
+              </optgroup>
+              <optgroup label="🎓 MCA - Semester III">
+                <option value="MCA-3-G1">MCA-3-G1 — MCA III Sec G1 (LT-4)</option>
+                <option value="MCA-3-G2">MCA-3-G2 — MCA III Sec G2 (LT-4)</option>
+                <option value="MCA-3-G3">MCA-3-G3 — MCA III Sec G3 (LT-3)</option>
+                <option value="MCA-3-G4">MCA-3-G4 — MCA III Sec G4 (LT-3)</option>
+                <option value="MCA-3-A1">MCA-3-A1 — MCA III Sec A1 (AI/DS)</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Class Ongoing Banner -->
+        <div class="live-status-banner" id="student-live-banner"></div>
+
+        <!-- Live Time Simulator Controls Strip -->
+        <div class="sim-controls-strip" id="student-sim-strip"></div>
+
+        <!-- Student KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Weekly Scheduled Lectures</div>
+            <div class="kpi-value" id="kpi-student-total">--</div>
+            <div class="kpi-sub">Across 6 academic working days</div>
+          </div>
+          <div class="kpi-card green-border">
+            <div class="kpi-title">Active Routine Classes</div>
+            <div class="kpi-value" id="kpi-student-active" style="color: var(--success-green);">--</div>
+            <div class="kpi-sub">Conducted by assigned faculty</div>
+          </div>
+          <div class="kpi-card red-border">
+            <div class="kpi-title">Cancelled Classes</div>
+            <div class="kpi-value" id="kpi-student-cancelled" style="color: var(--danger-red);">--</div>
+            <div class="kpi-sub">Faculty medical leave / emergencies</div>
+          </div>
+          <div class="kpi-card gold-border">
+            <div class="kpi-title">Proxy / Substitute Classes</div>
+            <div class="kpi-value" id="kpi-student-substitute" style="color: var(--warning-amber);">--</div>
+            <div class="kpi-sub">Covered by substitute instructors</div>
+          </div>
+        </div>
+
+        <!-- Live Notices & Cancellation Broadcast Strip -->
+        <div class="alerts-stack" id="student-alerts-container"></div>
+
+        <!-- Weekly Timetable Grid Table -->
+        <div class="table-card" id="student-table-view">
+          <div class="table-card-header">
+            <h3 id="student-grid-heading">Academic Section — Weekly Schedule</h3>
+            <span>Periods P1 (08:00 AM) to P10 (05:55 PM) — Monday to Saturday</span>
+          </div>
+          <div class="grid-overflow">
+            <table class="timetable-grid-table">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">Period / Time</th>
+                  <th>Monday</th>
+                  <th>Tuesday</th>
+                  <th>Wednesday</th>
+                  <th>Thursday</th>
+                  <th>Friday</th>
+                  <th>Saturday</th>
+                </tr>
+              </thead>
+              <tbody id="student-grid-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Student Secondary View: Directory Guide (Subjects, Teachers, Rooms) -->
+        <div class="table-card" id="student-directory-view" style="display: none;">
+          <div class="table-card-header">
+            <h3 id="student-dir-title">Academic Directory</h3>
+            <span>Institutional reference catalog</span>
+          </div>
+          <div style="padding: 20px;" id="student-dir-content"></div>
+        </div>
+
+        <!-- Student Subview: Class History -->
+        <div class="table-card" id="student-history-view" style="display: none;">
+          <div class="table-card-header">
+            <h3>📜 Section Class History & Conducted Lectures</h3>
+            <span>Historical log of conducted lectures, attendance, cancellations & substitutes</span>
+          </div>
+          <div style="padding: 20px;" id="student-history-content"></div>
+        </div>
+
+        <!-- Student Subview: Classroom Availability -->
+        <div class="table-card" id="student-availability-view" style="display: none;">
+          <div class="table-card-header">
+            <h3>🏫 Campus Classroom Availability Hub</h3>
+            <span>Find vacant classrooms, specialized labs, and lecture theatres in real time</span>
+          </div>
+          <div style="padding: 20px;" id="student-availability-content"></div>
+        </div>
+
+      </section>
+
+
+      <!-- =========================================================
+           DASHBOARD 2: TEACHER DASHBOARD
+           ========================================================= -->
+      <section id="dashboard-teacher" class="dashboard-panel">
+        
+        <div class="dashboard-banner-title">
+          <div>
+            <h2>👨‍🏫 Teacher & Faculty Schedule Dashboard</h2>
+            <p>Manage your assigned weekly lectures, report leaves/cancellations, and arrange substitute faculty.</p>
+          </div>
+          <div class="panel-controls-bar">
+            <label for="teacher-faculty-select" style="font-size: 12px; font-weight: 600;">Faculty Member:</label>
+            <select id="teacher-faculty-select" class="form-select" onchange="onTeacherSelectChange()">
+              <!-- Populated dynamically with 8 faculty members -->
+            </select>
+            <button class="btn-danger" onclick="openReportCancellationModal()">
+              ❌ Report Class Cancellation
+            </button>
+            <button class="btn-gold" onclick="openAssignProxyModal()">
+              🔄 Arrange Substitute Teacher
+            </button>
+            <button class="btn-secondary" onclick="openAvailabilityMatrixModal()">
+              🏢 Resource Availability
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Class Ongoing Banner -->
+        <div class="live-status-banner" id="teacher-live-banner"></div>
+
+        <!-- Live Time Simulator Controls Strip -->
+        <div class="sim-controls-strip" id="teacher-sim-strip"></div>
+
+        <!-- Teacher KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Assigned Teaching Load</div>
+            <div class="kpi-value" id="kpi-teacher-load">--</div>
+            <div class="kpi-sub">Total allocated weekly periods</div>
+          </div>
+          <div class="kpi-card green-border">
+            <div class="kpi-title">Conducting Today</div>
+            <div class="kpi-value" id="kpi-teacher-today" style="color: var(--success-green);">--</div>
+            <div class="kpi-sub">Active lectures for the day</div>
+          </div>
+          <div class="kpi-card red-border">
+            <div class="kpi-title">My Reported Leaves</div>
+            <div class="kpi-value" id="kpi-teacher-leaves" style="color: var(--danger-red);">--</div>
+            <div class="kpi-sub">Classes flagged as cancelled</div>
+          </div>
+          <div class="kpi-card gold-border">
+            <div class="kpi-title">Substitute Engagements</div>
+            <div class="kpi-value" id="kpi-teacher-proxy" style="color: var(--warning-amber);">--</div>
+            <div class="kpi-sub">Proxy lectures covering for peers</div>
+          </div>
+        </div>
+
+        <!-- Teacher's Assigned Weekly Grid -->
+        <div class="table-card">
+          <div class="table-card-header">
+            <h3 id="teacher-grid-heading">Personal Teaching Routine</h3>
+            <span>Individual academic engagement timetable</span>
+          </div>
+          <div class="grid-overflow">
+            <table class="timetable-grid-table">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">Period / Time</th>
+                  <th>Monday</th>
+                  <th>Tuesday</th>
+                  <th>Wednesday</th>
+                  <th>Thursday</th>
+                  <th>Friday</th>
+                  <th>Saturday</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-grid-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Substitute Arrangements & Leave Table -->
+        <div class="table-card" id="teacher-routine-sub-card">
+          <div class="table-card-header">
+            <h3>Substitute Teacher Arrangements & Notices</h3>
+            <span>Active proxy allocations and student instructional notes</span>
+          </div>
+          <div style="padding: 18px;" id="teacher-sub-list-body"></div>
+        </div>
+
+        <!-- Teacher Subview Container -->
+        <div class="table-card" id="teacher-subview-card" style="display: none;">
+          <div class="table-card-header">
+            <h3 id="teacher-subview-title">Teacher Subview</h3>
+            <span id="teacher-subview-subtitle">Faculty tools</span>
+          </div>
+          <div style="padding: 20px;" id="teacher-subview-content"></div>
+        </div>
+
+      </section>
+
+
+      <!-- =========================================================
+           DASHBOARD 3: ADMIN DASHBOARD
+           ========================================================= -->
+            <section id="dashboard-admin" class="dashboard-panel">
+        
+        <!-- Autonomous Timetable Generator Banner -->
+        <div class="autogen-callout-banner">
+          <div class="autogen-callout-text">
+            <h4>⚡ Autonomous Academic Timetable Generator</h4>
+            <p>Automatically generate a 100% collision-free, balanced university schedule across all 16+ sections, 21 venues, and 85 faculties on its own.</p>
+          </div>
+          <button class="btn-gold" style="font-weight: 700; padding: 10px 18px; border-radius: 4px; cursor: pointer;" onclick="openAutoGenerateModal()">
+            ⚡ Auto-Generate Timetable
+          </button>
+        </div>
+        
+        <div class="dashboard-banner-title">
+          <div>
+            <h2>🛡️ University Administrator Dashboard</h2>
+            <p>Master curriculum scheduling, conflict detection, user & venue management, and security audit logs.</p>
+          </div>
+          <div class="panel-controls-bar">
+            <select id="admin-batch-filter" class="form-select" onchange="onAdminFilterChange()">
+              <optgroup label="💻 BCA - Semester III & Cyber / BSc">
+                <option value="BCA-3-G1" selected>BCA-3-G1 — BCA III Sec G1 (CR1)</option>
+                <option value="BCA-3-G2">BCA-3-G2 — BCA III Sec G2 (CR4)</option>
+                <option value="BCA-3-G3">BCA-3-G3 — BCA III Sec G3 (CR5)</option>
+                <option value="BCA-3-G4">BCA-3-G4 — BCA III Sec G4 (CR1)</option>
+                <option value="BCA-3-A1">BCA-3-A1 — BCA III AI/DS Sec A1 (CR1)</option>
+                <option value="BCA-3-A2">BCA-3-A2 — BCA III AI/DS Sec A2</option>
+                <option value="BCA-3-A3">BCA-3-A3 — BCA III AI/DS Sec A3 (CR4)</option>
+                <option value="BCA-3-A4">BCA-3-A4 — BCA III AI/DS Sec A4 (CR8)</option>
+                <option value="BCA-3-A5">BCA-3-A5 — BCA III AI/DS Sec A5 (CR4)</option>
+                <option value="BCA-3-A6">BCA-3-A6 — BCA III AI/DS Sec A6</option>
+                <option value="BCA-3-CYBER">BCA-3-CYBER — BCA III Cyber Security</option>
+                <option value="BSCIT-3">BSCIT-3 — B.Sc. IT III</option>
+                <option value="BSCCS-3">BSCCS-3 — B.Sc. CS III</option>
+              </optgroup>
+              <optgroup label="💻 BCA - Semester I & BSc">
+                <option value="BCA-1-G1">BCA-1-G1 — BCA I Sec G1 (NCR1)</option>
+                <option value="BCA-1-G2">BCA-1-G2 — BCA I Sec G2 (NCR6)</option>
+                <option value="BCA-1-G3">BCA-1-G3 — BCA I Sec G3 (NCR1)</option>
+                <option value="BCA-1-G4">BCA-1-G4 — BCA I Sec G4 (NCR1)</option>
+                <option value="BCA-1-A1">BCA-1-A1 — BCA I AI/DS Sec A1</option>
+                <option value="BCA-1-A2">BCA-1-A2 — BCA I AI/DS Sec A2</option>
+                <option value="BCA-1-A3">BCA-1-A3 — BCA I AI/DS Sec A3</option>
+                <option value="BCA-1-A4">BCA-1-A4 — BCA I AI/DS Sec A4</option>
+                <option value="BCA-1-A5">BCA-1-A5 — BCA I AI/DS Sec A5 (NCR1)</option>
+                <option value="BCA-1-A6">BCA-1-A6 — BCA I AI/DS Sec A6</option>
+                <option value="BCA-1-A7">BCA-1-A7 — BCA I AI/DS Sec A7</option>
+                <option value="BCA-1-A8">BCA-1-A8 — BCA I AI/DS Sec A8</option>
+                <option value="BCA-1-A9">BCA-1-A9 — BCA I AI/DS Sec A9</option>
+                <option value="BCA-1-C1">BCA-1-C1 — BCA I Cyber Security Sec C1 (NCR2)</option>
+                <option value="BCA-1-C2">BCA-1-C2 — BCA I Cyber Security Sec C2 (NCR2)</option>
+                <option value="BSCIT-1">BSCIT-1 — B.Sc. IT I (NCR3)</option>
+                <option value="BSCCS-1">BSCCS-1 — B.Sc. CS I (NCR3)</option>
+              </optgroup>
+              <optgroup label="🎓 MCA - Semester I">
+                <option value="MCA-1-G1">MCA-1-G1 — MCA I Sec G1 (LT3)</option>
+                <option value="MCA-1-G2">MCA-1-G2 — MCA I Sec G2 (LT3)</option>
+                <option value="MCA-1-G3">MCA-1-G3 — MCA I Sec G3 (LT3)</option>
+                <option value="MCA-1-G4">MCA-1-G4 — MCA I Sec G4 & GEHU D2 (LT3)</option>
+                <option value="MCA-1-A1">MCA-1-A1 — MCA I Sec A1 AI/DS (LT4)</option>
+                <option value="MCA-1-A2">MCA-1-A2 — MCA I Sec A2 AI/DS (LT4)</option>
+                <option value="MCA-1-A3">MCA-1-A3 — MCA I Sec A3 & GEHU D2 AI/DS (CR1)</option>
+                <option value="MSCIT-1">MSCIT-1 — M.Sc. IT I</option>
+              </optgroup>
+              <optgroup label="🎓 MCA - Semester III">
+                <option value="MCA-3-G1">MCA-3-G1 — MCA III Sec G1 (LT-4)</option>
+                <option value="MCA-3-G2">MCA-3-G2 — MCA III Sec G2 (LT-4)</option>
+                <option value="MCA-3-G3">MCA-3-G3 — MCA III Sec G3 (LT-3)</option>
+                <option value="MCA-3-G4">MCA-3-G4 — MCA III Sec G4 (LT-3)</option>
+                <option value="MCA-3-A1">MCA-3-A1 — MCA III Sec A1 (AI/DS)</option>
+              </optgroup>
+            </select>
+            <button class="btn-primary" onclick="openScheduleModal()">
+              ➕ Add / Schedule Class
+            </button>
+            <button class="btn-secondary" onclick="triggerAutoScheduler()">
+              ⚡ Auto-Generate Schedule
+            </button>
+            <button class="btn-secondary" onclick="openModal('modal-announcement')">
+              📢 Post Announcement
+            </button>
+            <button class="btn-gold" onclick="exportTimetableFile()">
+              📥 Export timetable.txt
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Class Ongoing Banner -->
+        <div class="live-status-banner" id="admin-live-banner"></div>
+
+        <!-- Live Time Simulator Controls Strip -->
+        <div class="sim-controls-strip" id="admin-sim-strip"></div>
+
+        <!-- Admin Global System KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Master University Sessions</div>
+            <div class="kpi-value" id="kpi-admin-total">--</div>
+            <div class="kpi-sub">Total active database entries</div>
+          </div>
+          <div class="kpi-card green-border">
+            <div class="kpi-title">Academic Venues (40 Total)</div>
+            <div class="kpi-value" style="color: var(--slate-navy);">40</div>
+            <div class="kpi-sub">Classrooms, Labs & Lecture Theatres</div>
+          </div>
+          <div class="kpi-card red-border">
+            <div class="kpi-title">Cancelled Sessions</div>
+            <div class="kpi-value" id="kpi-admin-cancelled" style="color: var(--danger-red);">--</div>
+            <div class="kpi-sub">Managed via cancellation desk</div>
+          </div>
+          <div class="kpi-card gold-border">
+            <div class="kpi-title">Proxy Replacements</div>
+            <div class="kpi-value" id="kpi-admin-substitute" style="color: var(--warning-amber);">--</div>
+            <div class="kpi-sub">Reassigned proxy instructors</div>
+          </div>
+        </div>
+
+        <!-- Master Schedule Grid Table -->
+        <div class="table-card" id="admin-master-grid-card">
+          <div class="table-card-header">
+            <h3 id="admin-grid-heading">Master Curriculum Timetable Editor</h3>
+            <span>Conflict Detection Active</span>
+          </div>
+          <div class="grid-overflow">
+            <table class="timetable-grid-table">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">Period / Time</th>
+                  <th>Monday</th>
+                  <th>Tuesday</th>
+                  <th>Wednesday</th>
+                  <th>Thursday</th>
+                  <th>Friday</th>
+                  <th>Saturday</th>
+                </tr>
+              </thead>
+              <tbody id="admin-grid-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Management Tabs Area -->
+        <div class="table-card" id="admin-subview-card" style="display: none;">
+          <div class="table-card-header">
+            <h3 id="admin-subview-title">Administration Subview</h3>
+            <span id="admin-subview-subtitle">Management tools</span>
+          </div>
+          <div style="padding: 20px;" id="admin-subview-content"></div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =============================================================
+       3. GRAPHIC ERA UNIVERSITY AUTHENTICATION / LOGIN PORTAL
+       ============================================================= -->
+  <div id="modal-auth" class="auth-modal hidden">
+    <div class="auth-card">
+      
+      <!-- Graphic Era University Header -->
+      <div class="geu-logo-container">
+        <div class="geu-logo-left">
+          <div class="geu-crest-circle">GEU</div>
+          <div class="geu-text-wrap">
+            <h2>Graphic Era</h2>
+            <span class="deemed">deemed to be University</span>
+            <span class="city">Dehradun</span>
+          </div>
+        </div>
+        <div class="geu-naac-badge">
+          NAAC<br>GRADE <strong>A+</strong><br>ACCREDITED
+        </div>
+      </div>
+
+      <!-- 3 Role Options (Student, Teacher, Administrator) -->
+      <div class="role-tabs-wrap">
+        <button type="button" class="role-tab-btn active" id="btn-role-student" onclick="selectLoginRole('student')">
+          <span class="role-icon">🎓</span>
+          <span>Student</span>
+        </button>
+        <button type="button" class="role-tab-btn" id="btn-role-teacher" onclick="selectLoginRole('teacher')">
+          <span class="role-icon">👩‍🏫</span>
+          <span>Teacher</span>
+        </button>
+        <button type="button" class="role-tab-btn" id="btn-role-admin" onclick="selectLoginRole('admin')">
+          <span class="role-icon">🛡️</span>
+          <span>Administrator</span>
+        </button>
+      </div>
+
+      <p id="role-hint-text" style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px; text-align: center; font-weight: 500;">
+        Student Timetable Portal — View Section Schedule
+      </p>
+
+      <form id="form-auth-login" onsubmit="handleAuthSubmit(event)">
+        <!-- Username / ID Field with User Icon -->
+        <div class="geu-input-group">
+          <div class="input-icon-box">👤</div>
+          <input type="text" id="auth-username" value="student1" placeholder="Student Roll No. / ID (e.g. 2512370023)" required autofocus autocomplete="username">
+        </div>
+
+        <!-- Password Field with Lock Icon & Toggle -->
+        <div class="geu-input-group">
+          <div class="input-icon-box">🔑</div>
+          <input type="password" id="auth-password" value="student123" placeholder="Password" required autocomplete="current-password">
+          <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">👁️</button>
+        </div>
+
+        <!-- Captcha Verification (Matches Graphic Era Portal) -->
+        <div class="geu-captcha-row">
+          <button type="button" class="geu-captcha-refresh" onclick="refreshCaptcha()" title="Refresh Captcha">🔄</button>
+          <div class="geu-captcha-display" id="captcha-display">RRPU14</div>
+        </div>
+        <div class="geu-input-group" style="margin-bottom: 8px;">
+          <input type="text" id="auth-captcha" value="RRPU14" placeholder="Enter Captcha text" style="padding-left: 12px;" required>
+        </div>
+
+        <div id="auth-error-box" style="display: none; color: var(--danger-red); background-color: var(--danger-soft); border: 1px solid #FECDD3; padding: 8px 12px; border-radius: 4px; font-size: 11.5px; margin-bottom: 10px;"></div>
+
+        <button type="submit" class="btn-geu-login">
+          LOGIN
+        </button>
+      </form>
+
+      <!-- Forgot Password / Forgot ID Links -->
+      <div class="geu-auth-links">
+        <a href="#" onclick="alert('Please contact Graphic Era University IT Helpdesk / Registrar Office.'); return false;">Forgot password ?</a>
+        <a href="#" onclick="alert('Student ID is printed on your Graphic Era University ID Card.'); return false;">Forgot ID ?</a>
+      </div>
+
+      <!-- Quick Bypass to Timetable for Guest / Evaluator -->
+      <div style="text-align: center; margin-top: 14px; padding-top: 10px; border-top: 1px dashed #E2E8F0;">
+        <button type="button" style="background: none; border: none; font-size: 11.5px; color: #1E75BB; cursor: pointer; font-weight: 600;" onclick="toggleAuthModal()">
+          Continue to Timetable as Guest →
+        </button>
+      </div>
+
+      <div class="geu-auth-footer">
+        Powered by Cyborg IT Services (P) Ltd. • Graphic Era University
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       4. MODAL: SCHEDULE NEW CLASS (ADMIN)
+       ============================================================= -->
+  <div id="modal-schedule" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-top">
+        <h3>Schedule Academic Class Session</h3>
+        <button class="modal-close" onclick="closeModal('modal-schedule')">&times;</button>
+      </div>
+      <form id="form-schedule" onsubmit="handleScheduleSubmit(event)">
+        <div class="modal-content">
+          <div class="field-pair">
+            <div class="form-field">
+              <label for="sched-day">Day of Week</label>
+              <select id="sched-day" required>
+                <option value="0">Monday</option>
+                <option value="1">Tuesday</option>
+                <option value="2">Wednesday</option>
+                <option value="3">Thursday</option>
+                <option value="4">Friday</option>
+                <option value="5">Saturday</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="sched-slot">Time Period</label>
+              <select id="sched-slot" required>
+                <option value="0">P1 (08:00 - 08:55 AM)</option>
+                <option value="1">P2 (08:55 - 09:50 AM)</option>
+                <option value="2">P3 (10:10 - 11:05 AM)</option>
+                <option value="3">P4 (11:05 - 12:00 PM)</option>
+                <option value="4">P5 (12:00 - 12:55 PM)</option>
+                <option value="5">P6 (01:10 - 02:05 PM)</option>
+                <option value="6">P7 (02:05 - 03:00 PM)</option>
+                <option value="7">P8 (03:10 - 04:05 PM)</option>
+                <option value="8">P9 (04:05 - 05:00 PM)</option>
+                <option value="9">P10 (05:00 - 05:55 PM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="form-field">
+              <label for="sched-batch">Student Section</label>
+              <select id="sched-batch" required></select>
+            </div>
+            <div class="form-field">
+              <label for="sched-subject">Academic Subject</label>
+              <select id="sched-subject" required></select>
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="form-field">
+              <label for="sched-teacher">Assigned Faculty</label>
+              <select id="sched-teacher" required></select>
+            </div>
+            <div class="form-field">
+              <label for="sched-room">Room / Venue (21 Total)</label>
+              <select id="sched-room" required></select>
+            </div>
+          </div>
+
+          <div id="sched-clash-warning" style="display: none; padding: 10px; border-radius: 4px; font-size: 11.5px; background-color: var(--danger-soft); color: var(--danger-red); border: 1px solid #FECDD3; margin-top: 6px;"></div>
+        </div>
+        <div class="modal-bottom">
+          <button type="button" class="btn-secondary" onclick="closeModal('modal-schedule')">Cancel</button>
+          <button type="submit" class="btn-primary">Commit Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       5. MODAL: REPORT CANCELLATION (TEACHER / ADMIN)
+       ============================================================= -->
+  <div id="modal-cancel" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-top">
+        <h3>Report Class Cancellation</h3>
+        <button class="modal-close" onclick="closeModal('modal-cancel')">&times;</button>
+      </div>
+      <form id="form-cancel" onsubmit="handleCancelSubmit(event)">
+        <input type="hidden" id="cancel-day">
+        <input type="hidden" id="cancel-slot">
+        <input type="hidden" id="cancel-batch">
+        <div class="modal-content">
+          <p style="font-size: 12.5px; color: #475569; margin-bottom: 12px;" id="cancel-slot-desc">
+            Reporting absence for lecture.
+          </p>
+          <div class="form-field">
+            <label for="cancel-reason">Official Absence Reason</label>
+            <input type="text" id="cancel-reason" placeholder="e.g. Faculty Medical Leave, University Conference, Emergency" required>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted);">
+            Broadcasting this cancellation alerts students immediately on their dashboard and marks the cell as [CANCELLED].
+          </p>
+        </div>
+        <div class="modal-bottom">
+          <button type="button" class="btn-secondary" onclick="closeModal('modal-cancel')">Close</button>
+          <button type="submit" class="btn-danger">Confirm Cancellation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       6. MODAL: ASSIGN SUBSTITUTE / PROXY (TEACHER / ADMIN)
+       ============================================================= -->
+  <div id="modal-substitute" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-top">
+        <h3>Assign Substitute Teacher Arrangement</h3>
+        <button class="modal-close" onclick="closeModal('modal-substitute')">&times;</button>
+      </div>
+      <form id="form-substitute" onsubmit="handleSubstituteSubmit(event)">
+        <input type="hidden" id="sub-day">
+        <input type="hidden" id="sub-slot">
+        <input type="hidden" id="sub-batch">
+        <div class="modal-content">
+          <p style="font-size: 12.5px; color: #475569; margin-bottom: 12px;" id="sub-slot-desc">
+            Selecting proxy faculty for scheduled session.
+          </p>
+          <div class="form-field">
+            <label for="sub-teacher">Proxy / Substitute Teacher</label>
+            <select id="sub-teacher" required></select>
+          </div>
+          <div class="form-field">
+            <label for="sub-note">Instructional Topic / Directions for Students</label>
+            <input type="text" id="sub-note" placeholder="e.g. Unit 3 Dynamic Programming, Hands-on Lab Session" required>
+          </div>
+        </div>
+        <div class="modal-bottom">
+          <button type="button" class="btn-secondary" onclick="closeModal('modal-substitute')">Cancel</button>
+          <button type="submit" class="btn-gold">Confirm Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       7. MODAL: RESOURCE AVAILABILITY MATRIX (O(1) BITMASK)
+       ============================================================= -->
+  <div id="modal-availability" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 780px;">
+      <div class="modal-top">
+        <h3>Live Campus Resource Availability Matrix</h3>
+        <button class="modal-close" onclick="closeModal('modal-availability')">&times;</button>
+      </div>
+      <div class="modal-content" style="max-height: 480px; overflow-y: auto;">
+        <div style="margin-bottom: 14px; display: flex; gap: 8px;">
+          <button type="button" class="btn-primary" id="btn-avail-rooms" onclick="showAvailMatrix('rooms')">Venue Availability (21 Venues)</button>
+          <button type="button" class="btn-secondary" id="btn-avail-teachers" onclick="showAvailMatrix('teachers')">Faculty Availability (8 Teachers)</button>
+        </div>
+        <div id="availability-table-container"></div>
+      </div>
+      <div class="modal-bottom">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-availability')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       8. MODAL: PUBLISH ANNOUNCEMENT (ADMIN)
+       ============================================================= -->
+  <div id="modal-announcement" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-top">
+        <h3>Publish Academic Announcement / Circular</h3>
+        <button class="modal-close" onclick="closeModal('modal-announcement')">&times;</button>
+      </div>
+      <form id="form-announcement" onsubmit="handleAnnouncementSubmit(event)">
+        <div class="modal-content">
+          <div class="form-field">
+            <label for="ann-title">Notice Subject / Title</label>
+            <input type="text" id="ann-title" placeholder="e.g. Revised Midterm Timetable Guidelines" required>
+          </div>
+          <div class="form-field">
+            <label for="ann-target">Target Role</label>
+            <select id="ann-target" required>
+              <option value="ALL">Entire University (All Roles)</option>
+              <option value="STUDENT">Students Only</option>
+              <option value="TEACHER">Faculty Members Only</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ann-content">Directive Content</label>
+            <textarea id="ann-content" rows="4" placeholder="Enter complete administrative circular instructions..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-bottom">
+          <button type="button" class="btn-secondary" onclick="closeModal('modal-announcement')">Discard</button>
+          <button type="submit" class="btn-primary">Broadcast Circular</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       9. MODAL: POP-UP ALERT DIALOG (UPCOMING, CANCELLATION, SUBSTITUTION)
+       ============================================================= -->
+  <div id="modal-popup-alert" class="modal-backdrop hidden">
+    <div class="popup-alert-card">
+      <div id="popup-alert-header" class="popup-header popup-upcoming">
+        <div class="popup-header-title">
+          <span id="popup-alert-icon">🔔</span>
+          <span id="popup-alert-title">Academic Schedule Alert</span>
+        </div>
+        <button class="modal-close" style="color:#FFF;" onclick="closeModal('modal-popup-alert')">&times;</button>
+      </div>
+      <div class="popup-body">
+        <div id="popup-alert-badge" class="badge-history-status status-scheduled" style="margin-bottom:8px;">UPCOMING CLASS</div>
+        <h3 id="popup-alert-subject" style="font-size: 16px; color: var(--slate-navy); margin-bottom: 4px;">TBC301 — Introduction to Data Structures</h3>
+        <p id="popup-alert-desc" style="font-size: 12.5px; color: #475569; margin-bottom: 12px;">Next scheduled lecture starting shortly.</p>
+        
+        <div id="popup-alert-banner" class="popup-reason-banner" style="display:none;"></div>
+
+        <div class="popup-info-grid">
+          <div class="popup-info-item">
+            <label>Day & Slot</label>
+            <span id="popup-info-slot">Monday • Period 1 (08:00 AM)</span>
+          </div>
+          <div class="popup-info-item">
+            <label>Classroom Venue</label>
+            <span id="popup-info-room">CR1 (Classroom 1)</span>
+          </div>
+          <div class="popup-info-item">
+            <label>Academic Section</label>
+            <span id="popup-info-batch">BCA-3-G1</span>
+          </div>
+          <div class="popup-info-item">
+            <label>Instructor</label>
+            <span id="popup-info-faculty">Dr. Pramod Mehra</span>
+          </div>
+        </div>
+      </div>
+      <div class="popup-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-popup-alert')">Dismiss</button>
+        <button type="button" class="btn-primary" id="btn-popup-action" onclick="handlePopupPrimaryAction()">View in Timetable</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       10. MODAL: NOTIFICATIONS & POP-UP ALERTS CENTER
+       ============================================================= -->
+  <div id="modal-notifications-center" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 720px;">
+      <div class="modal-top">
+        <h3>🔔 Notifications & Pop-up Alerts Center</h3>
+        <button class="modal-close" onclick="closeModal('modal-notifications-center')">&times;</button>
+      </div>
+      <div class="modal-content" style="max-height: 520px; overflow-y: auto;">
+        
+        <!-- Interactive Demo Testing Strip -->
+        <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:12px; margin-bottom:14px;">
+          <div style="font-weight:700; color:#1E40AF; font-size:12px; margin-bottom:6px;">⚡ Interactive Pop-up Test Simulator (Click any to test!):</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" style="font-size:11.5px; padding:5px 12px;" onclick="triggerTestAlert('upcoming')">🔔 Test Upcoming Class Pop-up</button>
+            <button type="button" class="btn-danger" style="font-size:11.5px; padding:5px 12px;" onclick="triggerTestAlert('cancellation')">🚨 Test Cancellation Pop-up</button>
+            <button type="button" class="btn-gold" style="font-size:11.5px; padding:5px 12px;" onclick="triggerTestAlert('substitution')">🔄 Test Substitution Pop-up</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="font-size:13px; font-weight:700; color:var(--slate-navy);">Active Alerts for Your Section</h4>
+          <button type="button" class="btn-secondary" style="font-size:11px; padding:3px 10px;" onclick="clearAllNotifications()">Clear All</button>
+        </div>
+
+        <div id="notif-center-list"></div>
+      </div>
+      <div class="modal-bottom">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-notifications-center')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       11. MODAL: CLASS HISTORY BROWSER
+       ============================================================= -->
+  <div id="modal-class-history" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 980px;">
+      <div class="modal-top">
+        <h3>📜 University Class History & Conducted Sessions</h3>
+        <button class="modal-close" onclick="closeModal('modal-class-history')">&times;</button>
+      </div>
+      <div class="modal-content" style="max-height: 560px; overflow-y: auto;">
+        <div id="modal-history-content-container"></div>
+      </div>
+      <div class="modal-bottom" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <button type="button" class="btn-gold" onclick="exportHistoryCSV()">📥 Export History CSV</button>
+          <button type="button" class="btn-secondary" onclick="window.print()">🖨️ Print Report</button>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-class-history')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       12. MODAL: REAL-TIME CLASSROOM AVAILABILITY HUB
+       ============================================================= -->
+  <div id="modal-classroom-availability" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 1040px;">
+      <div class="modal-top">
+        <h3>🏫 Campus Classroom Availability Hub (21 Academic Venues)</h3>
+        <button class="modal-close" onclick="closeModal('modal-classroom-availability')">&times;</button>
+      </div>
+      <div class="modal-content" style="max-height: 580px; overflow-y: auto;">
+        <div id="modal-availability-content-container"></div>
+      </div>
+      <div class="modal-bottom">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-classroom-availability')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       13. MODAL: VENUE SPECIFIC WEEKLY SCHEDULE
+       ============================================================= -->
+  <div id="modal-venue-schedule" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 880px;">
+      <div class="modal-top">
+        <h3 id="venue-schedule-modal-title">Venue Routine</h3>
+        <button class="modal-close" onclick="closeModal('modal-venue-schedule')">&times;</button>
+      </div>
+      <div class="modal-content" style="max-height: 500px; overflow-y: auto;">
+        <div id="venue-schedule-modal-content"></div>
+      </div>
+      <div class="modal-bottom">
+        <button type="button" class="btn-secondary" onclick="closeModal('modal-venue-schedule')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       ACCESS RESTRICTED MODAL (STOPS STUDENTS FROM ENTERING TEACHER DASHBOARD)
+       ============================================================= -->
+  <div id="modal-access-denied" class="modal-backdrop hidden">
+    <div class="modal-window" style="max-width: 440px;">
+      <div class="modal-top" style="background: #FFF1F2; border-bottom: 1px solid #FECDD3;">
+        <h3 style="color: var(--danger-red); display: flex; align-items: center; gap: 8px;">
+          <span>🔒</span> Access Restricted
+        </h3>
+        <button class="modal-close" onclick="closeModal('modal-access-denied')">&times;</button>
+      </div>
+      <div class="access-denied-box">
+        <div class="access-denied-icon">🛑</div>
+        <div class="access-denied-title" id="denied-modal-title">Faculty Portal Protected</div>
+        <div class="access-denied-text" id="denied-modal-msg">
+          Students are not authorized to directly switch to or access the Teacher / Faculty Dashboard. Faculty authentication is required to manage teaching routines, submit cancellations, and assign substitute instructors.
+        </div>
+        <div class="access-denied-subtext">
+          Security Policy: Role-Based Access Control (RBAC) enforced.
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+          <button type="button" class="btn-primary" id="btn-denied-login-action" onclick="goToRoleLogin('teacher')">
+            🔑 Sign In as Teacher
+          </button>
+          <button type="button" class="btn-secondary" onclick="closeModal('modal-access-denied')">
+            Stay on Student Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================
+       AUTONOMOUS TIMETABLE GENERATOR MODAL
+       ============================================================= -->
+  <div id="modal-autogen" class="modal-backdrop hidden">
+    <div class="autogen-modal-window">
+      <div class="modal-top" style="background: var(--slate-navy); color: #FFF;">
+        <h3 style="color: #FFF; display: flex; align-items: center; gap: 8px;">
+          <span>⚡</span> Auto-Generate Conflict-Free Timetable
+        </h3>
+        <button class="modal-close" style="color: #FFF;" onclick="closeModal('modal-autogen')">&times;</button>
+      </div>
+      <div style="padding: 22px 24px;">
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 18px;">
+          The autonomous scheduler applies constraint satisfaction algorithms with O(1) bitmask collision verification across rooms, faculties, and batches to construct conflict-free university schedules on its own.
+        </p>
+
+        <!-- Scope Option -->
+        <div class="autogen-config-group">
+          <label class="autogen-config-label">1. Generation Scope / Target:</label>
+          <div class="autogen-tiles-grid">
+            <div class="autogen-tile selected" id="tile-scope-all" onclick="selectAutogenScope('all')">
+              <div class="autogen-tile-title">🌐 All Batches (Full University)</div>
+              <div class="autogen-tile-desc">Schedules all 16+ university sections (BCA, MCA, Cyber, AI/DS) with 0 clashes.</div>
+            </div>
+            <div class="autogen-tile" id="tile-scope-batch" onclick="selectAutogenScope('batch')">
+              <div class="autogen-tile-title">🎯 Current Section Only</div>
+              <div class="autogen-tile-desc" id="autogen-batch-desc">Schedules only the selected section without affecting other batches.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Density Option -->
+        <div class="autogen-config-group">
+          <label class="autogen-config-label">2. Academic Intensity / Daily Routine:</label>
+          <div class="autogen-tiles-grid">
+            <div class="autogen-tile selected" id="tile-density-std" onclick="selectAutogenDensity('standard')">
+              <div class="autogen-tile-title">⚖️ Standard Academic Load</div>
+              <div class="autogen-tile-desc">4–5 periods daily (Mon–Sat), balanced weekly distribution.</div>
+            </div>
+            <div class="autogen-tile" id="tile-density-int" onclick="selectAutogenDensity('intensive')">
+              <div class="autogen-tile-title">⚡ Intensive Full Schedule</div>
+              <div class="autogen-tile-desc">6 periods daily (Mon–Sat), maximized venue utilization.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rules Checklist -->
+        <div class="autogen-rules-checklist">
+          <div style="font-weight: 700; color: var(--slate-navy); margin-bottom: 8px;">Enforced Constraint Protections:</div>
+          <div class="autogen-rule-item">
+            <span class="autogen-rule-check">✓</span>
+            <span><strong>Room Collision Prevention:</strong> Computer Labs assigned for practicals, CRs/LTs for lectures.</span>
+          </div>
+          <div class="autogen-rule-item">
+            <span class="autogen-rule-check">✓</span>
+            <span><strong>Faculty Collision Prevention:</strong> Max 1 lecture per instructor per slot, balanced workload.</span>
+          </div>
+          <div class="autogen-rule-item">
+            <span class="autogen-rule-check">✓</span>
+            <span><strong>Batch Collision Prevention:</strong> 0 overlapping periods for students in any section.</span>
+          </div>
+          <div class="autogen-rule-item">
+            <span class="autogen-rule-check">✓</span>
+            <span><strong>University Lunch Recess:</strong> Period 5 (12:00 – 12:55 PM) preserved for student recess.</span>
+          </div>
+        </div>
+
+        <!-- Generation Progress Box -->
+        <div id="autogen-progress-box" style="display: none; text-align: center; padding: 16px; background: var(--light-blue); border-radius: 6px; margin-bottom: 16px;">
+          <div style="font-weight: 700; color: var(--slate-navy); margin-bottom: 6px;" id="autogen-progress-text">
+            ⚡ Solving constraints across Batches, Venues, and Teachers...
+          </div>
+          <div style="font-size: 11.5px; color: var(--text-muted);">
+            Verifying bitmasks and testing zero collisions...
+          </div>
+        </div>
+
+        <!-- Generation Results Box -->
+        <div id="autogen-results-box" style="display: none;">
+          <div class="autogen-results-grid">
+            <div class="autogen-stat-pill">
+              <div class="val" id="res-total-sessions">--</div>
+              <div class="lbl">Sessions Placed</div>
+            </div>
+            <div class="autogen-stat-pill">
+              <div class="val" id="res-batches-count">--</div>
+              <div class="lbl">Sections Scheduled</div>
+            </div>
+            <div class="autogen-stat-pill success">
+              <div class="val" id="res-clashes-count">0</div>
+              <div class="lbl">Total Clashes</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+          <button type="button" class="btn-secondary" onclick="closeModal('modal-autogen')">Close</button>
+          <button type="button" class="btn-primary" id="btn-run-autogen" style="background: var(--slate-navy); color: #FFF; font-weight: 700;" onclick="executeAutonomousTimetableGeneration()">
+            ⚡ Generate Timetable Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Universal Toast Container -->
+  <div id="toast-container"></div>
+
+  <script src="default_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
